@@ -1,0 +1,28 @@
+# Docker ignore file for build contexts
+
+# Java build artifacts
+target/
+*.jar
+*.war
+*.ear
+*.class
+*.log
+
+# Git and CI
+.git
+.gitignore
+.github
+
+# Node / frontend artifacts
+React-FMS-main/node_modules/
+React-FMS-main/build/
+node_modules/
+npm-debug.log
+
+# Uploads and generated media
+uploads/
+**/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db

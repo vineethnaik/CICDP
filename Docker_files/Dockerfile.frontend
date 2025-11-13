@@ -1,0 +1,35 @@
+# ---------- Build Stage ----------
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Install build tools
+RUN apk add --no-cache git build-base python3
+
+# Copy local frontend source into the image. The build context should include the React-FMS-main directory.
+# Expectation: docker-compose will set context so that ../React-FMS-main is available at ./React-FMS-main
+COPY React-FMS-main/ ./
+
+# Use npm ci for reproducible installs (requires package-lock.json). Fall back to npm install if not present.
+RUN if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
+
+# Ensure the built app references assets from the web root (PUBLIC_URL=/).
+# This overrides the 'homepage' field in package.json so index.html won't point to /FFWAFE/...
+ENV PUBLIC_URL=/ \
+	BROWSER=none
+RUN npm run build
+
+# ---------- Run Stage ----------
+FROM nginx:alpine
+
+WORKDIR /usr/share/nginx/html
+
+# Remove default config and copy your custom one
+RUN rm /etc/nginx/conf.d/default.conf
+COPY Docker_files/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Copy built React files from builder stage
+COPY --from=builder /app/build ./
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

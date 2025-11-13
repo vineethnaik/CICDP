@@ -1,0 +1,17 @@
+{
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.project.sourcePaths": [
+        "Backend/backend/src/main/java"
+    ],
+    "java.project.outputPath": "Backend/backend/target/classes",
+    "java.project.referencedLibraries": [
+        "Backend/backend/target/**/*.jar"
+    ],
+    "files.exclude": {
+        "**/.classpath": true,
+        "**/.project": true,
+        "**/.settings": true,
+        "**/.factorypath": true
+    }
+}

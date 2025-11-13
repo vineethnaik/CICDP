@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "AgrizenBackendApplication",
+            "request": "launch",
+            "mainClass": "com.agrizen.AgrizenBackendApplication",
+            "projectName": ""
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot - AgrizenBackendApplication",
+            "request": "launch",
+            "mainClass": "com.agrizen.AgrizenBackendApplication",
+            "projectName": "agrizen-backend",
+            "args": "",
+            "vmArgs": "-XX:+ShowCodeDetailsInExceptionMessages",
+            "cwd": "${workspaceFolder}/Backend/backend",
+            "console": "internalConsole",
+            "internalConsoleOptions": "openOnSessionStart"
+        }
+    ]
+}
+

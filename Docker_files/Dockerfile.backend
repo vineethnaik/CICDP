@@ -1,0 +1,29 @@
+# ---------- Build Stage ----------
+FROM maven:3.9.6-eclipse-temurin-21 AS builder
+
+WORKDIR /app
+
+# Install git and clone the backend repo
+COPY ["project backend/backend/", "./"]
+
+# Build the Spring Boot JAR (cache Maven dependencies)
+RUN --mount=type=cache,target=/root/.m2 mvn clean package -DskipTests
+
+# ---------- Run Stage ----------
+FROM eclipse-temurin:21-jre-jammy
+
+WORKDIR /app
+COPY --from=builder /app/target/*.jar app.jar
+
+# Copy helper script to wait for DB readiness (script is in Docker_files/)
+COPY Docker_files/wait-for-it.sh /usr/local/bin/wait-for-it.sh
+RUN chmod +x /usr/local/bin/wait-for-it.sh
+
+# Install netcat so wait-for-it can test TCP ports
+RUN apt-get update && apt-get install -y netcat-openbsd && rm -rf /var/lib/apt/lists/*
+
+EXPOSE 8080
+ENV JAVA_OPTS=""
+
+# Wait for MySQL on db:3306, then start the app
+ENTRYPOINT ["/bin/bash", "-c", "/usr/local/bin/wait-for-it.sh db:3306 -t 60 -- java $JAVA_OPTS -jar app.jar"]
